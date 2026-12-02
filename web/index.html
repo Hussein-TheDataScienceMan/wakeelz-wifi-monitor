@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wakeelz Wi-Fi Monitor</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Main">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M8 15.5a11 11 0 0 1 16 0M11 19a6.5 6.5 0 0 1 10 0"/><circle cx="16" cy="23" r="2"/></svg>
+      <div>
+        <div class="brand-by">Wakeelz</div>
+        <div class="brand-name">Wi-Fi Monitor</div>
+        <div class="brand-sub" id="ssid-name">Home network</div>
+      </div>
+    </div>
+    <ul class="nav">
+      <li><a href="#overview" data-view="overview"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Overview</a></li>
+      <li><a href="#devices" data-view="devices"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Devices<span class="nav-count" id="nav-devices"></span></a></li>
+      <li><a href="#usage" data-view="usage"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Usage</a></li>
+      <li><a href="#internet" data-view="internet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>Internet</a></li>
+      <li><a href="#readings" data-view="readings"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>Readings</a></li>
+      <li><a href="#activity" data-view="activity"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Activity</a></li>
+      <li><a href="#settings" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a></li>
+    </ul>
+    <div class="rail-foot">
+      <button class="rec" id="rec-toggle" type="button" aria-pressed="false">
+        <span class="rec-led" aria-hidden="true"></span>
+        <span class="rec-text"><b id="rec-state">Recording</b><small id="rec-sub">every 5 seconds</small></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main" id="main" tabindex="-1">
+    <!-- the status sign line: one plain sentence, always visible -->
+    <header class="sign" id="sign" data-grade="unknown">
+      <span class="sign-led" aria-hidden="true"></span>
+      <p class="sign-text"><b id="sign-title">Checking your connection…</b> <span id="sign-say"></span></p>
+      <dl class="sign-facts">
+        <div><dt>Home</dt><dd id="fact-home">–</dd></div>
+        <div><dt>Active now</dt><dd id="fact-active">–</dd></div>
+        <div><dt>Used today</dt><dd id="fact-today">–</dd></div>
+      </dl>
+    </header>
+    <div class="banner" id="banner" hidden></div>
+
+    <section class="view" id="view-overview" aria-labelledby="h-overview">
+      <h1 class="sr" id="h-overview">Overview</h1>
+      <div class="ov-grid">
+        <div class="ov-main">
+        <section class="panel panel-plates" aria-labelledby="h-home">
+          <div class="panel-head">
+            <h2 id="h-home">Who's home</h2>
+            <div class="legend" aria-label="Legend">
+              <span><i class="lg lg-lit"></i>Active now</span>
+              <span><i class="lg lg-idle"></i>Connected, idle</span>
+              <span><i class="lg lg-away"></i>Away</span>
+            </div>
+          </div>
+          <div class="plates" id="plates" role="list"></div>
+          <p class="panel-note">Plate number is the device's address on your network (192.168.1.<b>N</b>). A plate lights up when the router has seen traffic from that device in the last 30 seconds.</p>
+        </section>
+
+          <section class="panel" aria-labelledby="h-now">
+            <div class="panel-head"><h2 id="h-now">Speed right now</h2><span class="muted small" id="now-age"></span></div>
+            <div class="now-wrap">
+              <div>
+                <div class="now-big">
+                  <div><span class="dir">Download</span><span class="big" id="now-down">–</span></div>
+                  <div><span class="dir">Upload</span><span class="big" id="now-up">–</span></div>
+                </div>
+                <div class="split" id="now-split"></div>
+              </div>
+              <div>
+                <div class="legend" style="margin-bottom:6px"><span><i class="lg lg-others"></i>Whole network, last 10 min</span><span><i class="lg lg-laptop"></i>This laptop</span></div>
+                <div class="chart chart-live" id="live-chart"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="ov-side">
+
+
+          <section class="panel" aria-labelledby="h-quality">
+            <div class="panel-head"><h2 id="h-quality">Connection quality</h2><a class="link" href="#internet">Details</a></div>
+            <div class="metrics" id="ov-quality"></div>
+            <ul class="good-for" id="good-for"></ul>
+          </section>
+
+          <section class="panel" aria-labelledby="h-today">
+            <div class="panel-head"><h2 id="h-today">Used today</h2><a class="link" href="#usage">History</a></div>
+            <div class="today" id="ov-today"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-devices" aria-labelledby="h-devices" hidden>
+      <div class="view-head">
+        <h1 id="h-devices">Devices</h1>
+        <div class="tools">
+          <div class="seg" role="tablist" aria-label="Filter devices" id="dev-filter">
+            <button role="tab" data-f="all" aria-selected="true">All</button>
+            <button role="tab" data-f="home">Home</button>
+            <button role="tab" data-f="away">Away</button>
+            <button role="tab" data-f="blocked">Blocked</button>
+          </div>
+          <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="dev-search" type="search" placeholder="Search name, address, maker" aria-label="Search devices"></label>
+        </div>
+      </div>
+      <div class="dev-layout">
+        <div class="table-wrap">
+          <table class="table" id="dev-table">
+            <thead><tr>
+              <th data-sort="status" aria-sort="none"><button>Status</button></th>
+              <th data-sort="name" aria-sort="none"><button>Device</button></th>
+              <th data-sort="ip" aria-sort="ascending"><button>Address</button></th>
+              <th data-sort="band" aria-sort="none"><button>Wi-Fi</button></th>
+              <th data-sort="today" aria-sort="none"><button>Online today</button></th>
+              <th data-sort="seen" aria-sort="none"><button>Last seen</button></th>
+            </tr></thead>
+            <tbody id="dev-rows"></tbody>
+          </table>
+          <p class="empty" id="dev-empty" hidden>No devices match this filter.</p>
+        </div>
+        <aside class="drawer" id="drawer" aria-label="Device details" hidden></aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-usage" aria-labelledby="h-usage" hidden>
+      <div class="view-head">
+        <h1 id="h-usage">Usage</h1>
+        <div class="seg" role="tablist" aria-label="Time range" id="usage-range">
+          <button role="tab" data-r="1h" aria-selected="true">1 hour</button>
+          <button role="tab" data-r="6h">6 hours</button>
+          <button role="tab" data-r="24h">24 hours</button>
+          <button role="tab" data-r="7d">7 days</button>
+          <button role="tab" data-r="30d">30 days</button>
+        </div>
+      </div>
+      <div class="totals" id="usage-totals"></div>
+      <section class="panel" aria-labelledby="h-split">
+        <div class="panel-head"><h2 id="h-split">Who's using the bandwidth</h2>
+          <div class="legend"><span><i class="lg lg-laptop"></i>This laptop</span><span><i class="lg lg-others"></i>Everyone else</span></div></div>
+        <div class="chart chart-tall" id="split-chart"></div>
+        <p class="panel-note">Your router counts traffic per Wi-Fi band, not per device. This laptop's share is measured exactly on the laptop; "everyone else" is the rest of the Wi-Fi traffic. To see which other device is busy, check which plates are lit on the Overview.</p>
+      </section>
+      <div class="two">
+        <section class="panel" aria-labelledby="h-bands">
+          <div class="panel-head"><h2 id="h-bands">By Wi-Fi band</h2>
+            <div class="legend"><span><i class="lg lg-b5"></i>5 GHz</span><span><i class="lg lg-b24"></i>2.4 GHz</span></div></div>
+          <div class="chart" id="band-chart"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-daily">
+          <div class="panel-head"><h2 id="h-daily">Last 30 days</h2>
+            <div class="legend"><span><i class="lg lg-laptop"></i>This laptop</span><span><i class="lg lg-others"></i>Everyone else</span></div></div>
+          <div class="chart" id="daily-chart"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-internet" aria-labelledby="h-internet" hidden>
+      <div class="view-head">
+        <h1 id="h-internet">Internet</h1>
+        <div class="seg" role="tablist" aria-label="Time range" id="q-range">
+          <button role="tab" data-r="1h" aria-selected="true">1 hour</button>
+          <button role="tab" data-r="6h">6 hours</button>
+          <button role="tab" data-r="24h">24 hours</button>
+          <button role="tab" data-r="7d">7 days</button>
+        </div>
+      </div>
+      <section class="panel" aria-labelledby="h-hist">
+        <div class="panel-head"><h2 id="h-hist">How the connection has been</h2><span class="muted small">The verdict at the top, minute by minute</span></div>
+        <p class="gh-say" id="gh-say"></p>
+        <div class="gh-strip" id="gh-strip" role="img"></div>
+        <div class="gh-axis" id="gh-axis" aria-hidden="true"></div>
+        <ul class="gh-totals" id="gh-totals"></ul>
+      </section>
+      <div class="two two-wide">
+        <section class="panel" aria-labelledby="h-lat">
+          <div class="panel-head"><h2 id="h-lat">Response time</h2>
+            <div class="legend"><span><i class="lg lg-lat"></i>Websites</span><span><i class="lg lg-lit"></i>Your line to WE</span><span><i class="lg lg-router"></i>Your router</span><span><i class="lg lg-loss"></i>Lost on your line</span></div></div>
+          <div class="chart chart-tall" id="lat-chart"></div>
+          <div class="metrics metrics-row" id="q-window"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-speed">
+          <div class="panel-head"><h2 id="h-speed">Speed test</h2></div>
+          <div class="speed" id="speed"></div>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="h-sites">
+        <div class="panel-head"><h2 id="h-sites">Websites</h2>
+          <div class="legend"><span><i class="lg lg-ok"></i>Reachable</span><span><i class="lg lg-mid"></i>Sometimes</span><span><i class="lg lg-loss"></i>Not reachable</span></div></div>
+        <div class="sites" id="sites"></div>
+        <p class="panel-note">Each company's servers are reached through a different path in WE's network. When some sites always work and others never do, the problem is WE's routing to those companies, not your line or Wi-Fi.</p>
+      </section>
+      <div class="two">
+        <section class="panel" aria-labelledby="h-restart">
+          <div class="panel-head"><h2 id="h-restart">Router</h2></div>
+          <div id="restart"></div>
+        </section>
+        <section class="panel" aria-labelledby="h-report">
+          <div class="panel-head"><h2 id="h-report">Report for WE</h2></div>
+          <p class="small" style="margin:0 0 12px;color:var(--ink-2)">A plain summary of the last 24 hours: your line, which websites failed and when, line errors, outages. Show it to the technician or support.</p>
+          <button class="btn btn-light" id="save-report" type="button">Save report</button>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="h-line">
+        <div class="panel-head"><h2 id="h-line">Phone line (VDSL)</h2><span class="muted small">Read from your router every minute</span></div>
+        <p class="line-say" id="line-say"></p>
+        <div class="ladder" id="ladder"></div>
+        <div class="metrics metrics-grid" id="line-metrics"></div>
+      </section>
+      <section class="panel" aria-labelledby="h-out">
+        <div class="panel-head"><h2 id="h-out">Outages</h2></div>
+        <ul class="outages" id="outages"></ul>
+      </section>
+    </section>
+
+    <section class="view" id="view-readings" aria-labelledby="h-readings" hidden>
+      <div class="view-head"><h1 id="h-readings">Readings</h1></div>
+      <p class="readings-intro">Every number the app collects, exactly as the router or the app's own checks report it, with what it means. The source field is the name the router itself uses (or the app's own table), so you can compare with the router's admin pages or show a technician.</p>
+      <div id="readings"></div>
+    </section>
+
+    <section class="view" id="view-activity" aria-labelledby="h-activity" hidden>
+      <div class="view-head">
+        <h1 id="h-activity">Activity</h1>
+        <div class="seg" role="tablist" aria-label="Filter activity" id="act-filter">
+          <button role="tab" data-k="all" aria-selected="true">Everything</button>
+          <button role="tab" data-k="devices">Devices</button>
+          <button role="tab" data-k="internet">Internet</button>
+          <button role="tab" data-k="blocks">Blocks</button>
+        </div>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+
+    <section class="view" id="view-settings" aria-labelledby="h-settings" hidden>
+      <div class="view-head"><h1 id="h-settings">Settings</h1></div>
+      <div class="settings">
+        <form class="set set-wide router-setup" id="router-setup" autocomplete="off"></form>
+        <div class="settings" id="settings"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

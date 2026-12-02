@@ -1,0 +1,10 @@
+.env
+*.env
+data/
+*.db
+*.db-*
+__pycache__/
+.venv/
+build/
+dist/
+*.spec
